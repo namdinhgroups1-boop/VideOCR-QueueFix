@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "VideOCR"
+dynamic = ["version"]
+description = "Extract hardcoded subtitles from videos via a simple GUI using machine learning."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["machine-learning", "ocr", "deep-learning", "subtitles", "hardsub"]
+authors = [{name = "Tim Lodemann"}]
+requires-python = ">=3.9"
+classifiers = [
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "av",
+    "cpuid",
+    "Fast-SSIM",
+    "opencc",
+    "psutil",
+    "PySimpleGUI==6.1",
+    "psgdnd==6.1",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp39-cp39-win_amd64.whl ; sys_platform == 'win32' and python_version == '3.9'",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and python_version == '3.9'",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp310-cp310-win_amd64.whl ; sys_platform == 'win32' and python_version == '3.10'",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and python_version == '3.10'",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp311-abi3-win_amd64.whl ; sys_platform == 'win32' and python_version >= '3.11'",
+    "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and python_version >= '3.11'",
+    "wakepy",
+    "wordninja-enhanced",
+    "PyTaskbar @ git+https://github.com/timminator/PyTaskbar.git ; sys_platform == 'win32'",
+    "winotify ; sys_platform == 'win32'",
+    "plyer ; sys_platform != 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pre-commit",
+    "ruff",
+]
+build = [
+    "nuitka",
+    "patchelf; sys_platform == 'linux'",
+    "requests",
+]
+all = [
+    { include-group = "dev" },
+    { include-group = "build" },
+]
+
+[project.urls]
+Homepage = "https://github.com/timminator/VideOCR"
+documentation = "https://github.com/timminator/VideOCR/blob/master/README.md"
+Repository = "https://github.com/timminator/VideOCR.git"
+Issues = "https://github.com/timminator/VideOCR/issues"
+
+[tool.mypy]
+strict = true
+exclude = [
+    "VideOCR\\.build",
+    "CLI/videocr_cli\\.build"
+]
+
+[tool.setuptools]
+packages = []
+
+[tool.setuptools.dynamic]
+version = { attr = "_version.__version__" }
+
+[tool.ruff]
+exclude = ["build", "venv", ".venv", "__pycache__"]
+preview = true
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "W"]
+ignore = ["E501", "SIM108", "SIM102", "SIM114"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["videocr"]
