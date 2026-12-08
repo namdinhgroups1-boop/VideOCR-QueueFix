@@ -1,0 +1,68 @@
+name: Build VideOCR Windows
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: OCR runtime
+        type: choice
+        options: [cpu, gpu-cuda11.8, gpu-cuda12.9]
+        default: cpu
+      package:
+        description: Output format
+        type: choice
+        options: [portable, installer]
+        default: portable
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare dependencies
+        shell: pwsh
+        run: |
+          $env:Path += ';C:\Program Files\7-Zip'
+          'C:\Program Files\7-Zip' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          7z i
+          python -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install . --group build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test queue helpers
+        run: python -m unittest discover -s tests -v
+      - name: Build selected runtime
+        shell: pwsh
+        env:
+          TARGET: ${{ inputs.target }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          if ($env:PACKAGE -eq 'installer') {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+            if (!(Test-Path $iscc)) { throw 'Inno Setup compiler missing' }
+            python build.py --target $env:TARGET --windows-installer true --iscc "$iscc"
+          } else {
+            python build.py --target $env:TARGET --archive true
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          if ($env:PACKAGE -eq 'installer') {
+            Get-ChildItem Releases -File | Where-Object { $_.Extension -in '.exe','.bin' } | Copy-Item -Destination artifacts
+            if (!(Get-ChildItem artifacts -Filter '*.exe')) { throw 'Installer not produced' }
+          } else {
+            Get-ChildItem Releases -File | Where-Object { $_.Name -match '\.7z(\.\d+)?$' } | Copy-Item -Destination artifacts
+            if (!(Get-ChildItem artifacts -File)) { throw 'Archive not produced' }
+          }
+          Get-ChildItem artifacts | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VideOCR-${{ inputs.target }}-${{ inputs.package }}
+          path: artifacts/*
+          compression-level: 0
+          if-no-files-found: error
