@@ -1,7 +1,6 @@
 [build-system]
 requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
-
 [project]
 name = "VideOCR"
 dynamic = ["version"]
@@ -24,7 +23,7 @@ dependencies = [
     "Fast-SSIM",
     "opencc",
     "psutil",
-    "PySimpleGUI==6.1",
+    "PySimpleGUI==6.2",
     "psgdnd==6.1",
     "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp39-cp39-win_amd64.whl ; sys_platform == 'win32' and python_version == '3.9'",
     "simplejpeg @ https://github.com/timminator/simplejpeg/releases/download/v1.9.1/simplejpeg-1.9.1-cp39-cp39-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and python_version == '3.9'",
